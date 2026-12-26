@@ -49,19 +49,14 @@ self.addEventListener('install', event => {
   event.waitUntil(refreshAppFiles().then(() => self.skipWaiting()));
 });
 self.addEventListener('message', event => {
+  if (event.data?.type === 'GM_MAINTENANCE_CAPABILITIES') { event.ports?.[0]?.postMessage({noStore:true,version:1}); return; }
   if(event.data?.type==='BINDING_CAPABILITIES'){event.ports?.[0]?.postMessage({bindingRecovery:true});return;}
   if (event.data?.type !== 'REFRESH_APP' || !event.ports?.[0]) return;
   const port = event.ports[0];
   event.waitUntil(refreshAppFiles().then(() => port.postMessage({ok:true})).catch(() => port.postMessage({ok:false})));
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key => key.startsWith('historial-') && key !== CACHE).map(key => caches.delete(key))
-    )).then(() => self.clients.claim())
-  );
-});
+self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
 
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -70,6 +65,17 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin && url.href !== XLSX_SCRIPT) return;
 
+  const maintenance = new URL('./mantenimiento-local/', self.registration.scope);
+  if (url.origin === maintenance.origin && url.pathname.startsWith(maintenance.pathname)) {
+    event.respondWith(fetch(request, {cache:'no-store', redirect:'error'}).then(response => {
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', 'no-store');
+      headers.delete('Content-Encoding');
+      headers.delete('Content-Length');
+      return new Response(response.body, {status:response.status, statusText:response.statusText, headers});
+    }));
+    return;
+  }
   if (request.mode === 'navigate') {
     const navigationFile = url.pathname === new URL('./family.html', self.registration.scope).pathname ? './family.html' : './index.html';
     event.respondWith(
