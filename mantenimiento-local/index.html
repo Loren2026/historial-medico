@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; worker-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Gestor médico · Mantenimiento local</title>
+  <link rel="stylesheet" href="./respaldo.css">
+</head>
+<body>
+  <main>
+    <h1>Mantenimiento local del Gestor médico</h1>
+    <button id="probe" type="button" disabled>Comprobar este perfil</button>
+    <output id="profile-status" role="status"></output>
+    <section aria-labelledby="create-heading">
+      <h2 id="create-heading">1. Guardar una copia cifrada</h2>
+      <p>Usa una frase de recuperación de al menos 20 caracteres y consérvala por separado.</p>
+      <label>Frase de recuperación <input id="pass" type="password" maxlength="512" autocomplete="off" spellcheck="false"></label>
+      <label>Repite la frase <input id="confirm" type="password" maxlength="512" autocomplete="off" spellcheck="false"></label>
+      <label><input id="show" type="checkbox"> Mostrar las frases</label>
+      <button id="prepare" type="button" disabled>Preparar copia cifrada</button>
+      <button id="download" type="button" disabled>Descargar copia cifrada</button>
+      <output id="write-status" role="status"></output>
+    </section>
+    <section aria-labelledby="check-heading">
+      <h2 id="check-heading">2. Comprobar la copia guardada</h2>
+      <label>Elige la copia cifrada <input id="file" type="file" accept=".json,application/json"></label>
+      <label>Frase de recuperación <input id="check-pass" type="password" maxlength="512" autocomplete="off" spellcheck="false"></label>
+      <button id="verify" type="button" disabled>Comprobar copia</button>
+      <output id="read-status" role="status"></output>
+    </section>
+    <section aria-labelledby="change-heading">
+      <h2 id="change-heading">3. Incorporar o revertir la actualización</h2>
+      <label>Elige el archivo privado de actualización <input id="patch" type="file" accept=".json,application/json"></label>
+      <button id="preview" type="button" disabled>Revisar actualización</button>
+      <button id="apply" type="button" disabled>Aplicar actualización</button>
+      <button id="rollback" type="button" disabled>Revertir la última actualización</button>
+      <output id="change-status" role="status"></output>
+      <a href="../" rel="noreferrer">Volver al Gestor médico</a>
+    </section>
+  </main>
+  <script src="./xlsx.full.min.js"></script>
+  <script src="./jszip.min.js"></script>
+  <script src="./clinical-photos.js"></script>
+  <script src="./clinical.js"></script>
+  <script type="module" src="./mantenimiento.mjs"></script>
+</body>
+</html>
