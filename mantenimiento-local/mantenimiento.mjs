@@ -8,7 +8,7 @@ const roles = new Map([
 ]);
 const safe = isSecureContext && self === top && Boolean(crypto.subtle);
 const entry = roles.get(location.origin);
-const configuredRole = safe && entry && location.pathname === entry[1] ? entry[0] : null;
+const configuredRole = safe && entry && [entry[1], entry[1] + 'index.html'].includes(location.pathname) ? entry[0] : null;
 let role = null;
 const el = id => document.getElementById(id);
 let working = false, active = true;
